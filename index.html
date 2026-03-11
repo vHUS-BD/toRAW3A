@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>I Love You SweetHeart</title>
+<style>
+  body {
+    margin: 0;
+    background: black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+  }
+</style>
+</head>
+<body>
+<canvas id="heartCanvas" width="800" height="800"></canvas>
+<script>
+const canvas = document.getElementById("heartCanvas");
+const ctx = canvas.getContext("2d");
+
+// الرسالة بالمنتصف
+const message = "Mutlu bir hayat dilerim🩶";
+
+// مركز القلب والحجم الأساسي
+const centerX = canvas.width / 2;
+const centerY = canvas.height / 2;
+const baseSize = 15;
+let size = baseSize;
+
+// رسم معادلة القلب
+function heartX(t) { return 16 * Math.pow(Math.sin(t), 3); }
+function heartY(t) { return 13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t); }
+
+// ===== رسم القلب شعاعياً من المركز =====
+let i = 0;
+function drawHeartFromCenter() {
+  if(i > 360) {
+    pulseHeart(); 
+    return;
+  }
+
+  let angle = i * Math.PI / 180;
+  let x = centerX + heartX(angle)*baseSize;
+  let y = centerY - heartY(angle)*baseSize;
+
+  ctx.strokeStyle = "red";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(centerX, centerY);
+  ctx.lineTo(x, y);
+  ctx.stroke();
+
+  i++;
+  setTimeout(() => requestAnimationFrame(drawHeartFromCenter), 30); 
+}
+
+// ===== نبض القلب الاحترافي =====
+let pulseDirection = 1;
+let textOffset = 0;
+let textDirection = 1;
+
+function pulseHeart() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // تحديث حجم القلب تدريجيًا بين 
+  size += 0.05 * pulseDirection;
+  if(size >= baseSize + 2 || size <= baseSize - 0.5) pulseDirection *= -1;
+
+  // رسم كل الخطوط من المركز
+  for(let j = 0; j <= 360; j++) {
+    let angle = j * Math.PI / 180;
+    let x = centerX + heartX(angle)*size;
+    let y = centerY - heartY(angle)*size;
+
+    ctx.strokeStyle = "red";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(centerX, centerY);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+  }
+
+  // حركة خفيفة للنص مع نبض القلب
+  textOffset += 0.2 * textDirection;
+  if(textOffset >= 3 || textOffset <= -3) textDirection *= -1;
+
+  ctx.fillStyle = "white";
+  ctx.font = "26px Arial";
+  ctx.textAlign = "center";
+  ctx.fillText(message, centerX, centerY + 10 + textOffset);
+
+  setTimeout(() => requestAnimationFrame(pulseHeart), 50); 
+}
+
+// بدء الرسم
+drawHeartFromCenter();
+</script>
+</body>
+</html>
